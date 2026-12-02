@@ -1,0 +1,13 @@
+# STM32CubeIDE / Build outputs
+Debug/
+Release/
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+
+# TouchGFX generated/temp assets (optional, keep if you want others to build without TouchGFX Designer)
+TouchGFX/build/
