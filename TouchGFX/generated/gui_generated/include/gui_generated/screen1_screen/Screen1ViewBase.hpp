@@ -12,6 +12,7 @@
 #include <touchgfx/widgets/graph/GraphWrapAndClear.hpp>
 #include <touchgfx/widgets/graph/GraphElements.hpp>
 #include <touchgfx/widgets/canvas/PainterRGB888.hpp>
+#include <touchgfx/widgets/TextArea.hpp>
 
 class Screen1ViewBase : public touchgfx::View<Screen1Presenter>
 {
@@ -35,6 +36,8 @@ protected:
     touchgfx::GraphWrapAndClear<100> dynamicGraph1;
     touchgfx::GraphElementLine dynamicGraph1Line1;
     touchgfx::PainterRGB888 dynamicGraph1Line1Painter;
+    touchgfx::Box box2;
+    touchgfx::TextArea textArea3;
 
     /*
      * Wildcard Buffers

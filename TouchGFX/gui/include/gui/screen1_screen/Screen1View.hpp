@@ -14,6 +14,7 @@ public:
     virtual void setupScreen();
     virtual void tearDownScreen();
     virtual void updateTelemetry(SensorData_t data);
+    virtual void updateAlarmState(bool isAlarm);
 
 protected:
 };

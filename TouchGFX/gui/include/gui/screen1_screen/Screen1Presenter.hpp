@@ -29,6 +29,7 @@ public:
 
     virtual ~Screen1Presenter() {}
     virtual void updateTelemetry(SensorData_t data);
+    virtual void updateAlarmState(bool isAlarm);
 
 private:
     Screen1Presenter();

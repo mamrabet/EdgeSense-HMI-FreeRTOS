@@ -15,7 +15,7 @@ Screen1ViewBase::Screen1ViewBase()
     add(__background);
 
     box1.setPosition(0, 0, 800, 480);
-    box1.setColor(touchgfx::Color::getColorFromRGB(255, 255, 255));
+    box1.setColor(touchgfx::Color::getColorFromRGB(250, 242, 242));
     add(box1);
 
     textArea1.setPosition(93, 105, 128, 30);
@@ -147,6 +147,16 @@ Screen1ViewBase::Screen1ViewBase()
     dynamicGraph1.addDataPoint(93.8597f);
     dynamicGraph1.addDataPoint(82.64852f);
     add(dynamicGraph1);
+
+    box2.setPosition(93, 310, 294, 61);
+    box2.setColor(touchgfx::Color::getColorFromRGB(240, 17, 17));
+    add(box2);
+
+    textArea3.setPosition(93, 321, 294, 39);
+    textArea3.setColor(touchgfx::Color::getColorFromRGB(240, 228, 228));
+    textArea3.setLinespacing(0);
+    textArea3.setTypedText(touchgfx::TypedText(T___SINGLEUSE_KCD5));
+    add(textArea3);
 }
 
 Screen1ViewBase::~Screen1ViewBase()

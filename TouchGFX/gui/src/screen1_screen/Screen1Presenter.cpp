@@ -11,6 +11,10 @@ void Screen1Presenter::updateTelemetry(SensorData_t data){
 	view.updateTelemetry(data);
 }
 
+void Screen1Presenter::updateAlarmState(bool isAlarm){
+	view.updateAlarmState(isAlarm);
+}
+
 void Screen1Presenter::activate()
 {
 

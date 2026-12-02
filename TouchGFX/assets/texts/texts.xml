@@ -6,16 +6,19 @@
   <Texts>
     <TextGroup Id="Group1" />
     <TextGroup Id="Unsorted">
+      <Text Id="__SingleUse_KCD5" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">HIGH TEMP ALARM !</Translation>
+      </Text>
       <Text Id="__SingleUse_K12F" Alignment="Left" TypographyId="Default">
-        <Translation Language="GB">Temperature&lt;value&gt;</Translation>
+        <Translation Language="GB">Temperature: &lt;value&gt;</Translation>
       </Text>
       <Text Id="__SingleUse_F32N" Alignment="Left" TypographyId="Default">
-        <Translation Language="GB">RPM&lt;value&gt;</Translation>
+        <Translation Language="GB">RPM: &lt;value&gt;</Translation>
       </Text>
     </TextGroup>
   </Texts>
   <Typographies>
-    <Typography Id="Default" Font="verdana.ttf" Size="20" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacters=".-" WildcardCharacterRanges="0-9" />
+    <Typography Id="Default" Font="verdana.ttf" Size="28" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacters=".-" WildcardCharacterRanges="0-9" />
     <Typography Id="Large" Font="verdana.ttf" Size="40" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" />
     <Typography Id="Small" Font="verdana.ttf" Size="10" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" />
   </Typographies>

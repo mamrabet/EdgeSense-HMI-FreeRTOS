@@ -9,6 +9,9 @@ extern "C" {
 #include "task.h"
 #include "queue.h"
 #include <math.h>
+#include "event_groups.h"
+
+#define EVT_TEMP_HIGH (1 << 0)
 
 typedef struct {
     float temperature_c;
@@ -18,6 +21,8 @@ typedef struct {
 } SensorData_t;
 
 extern QueueHandle_t xSensorQueue;
+
+extern EventGroupHandle_t xSystemEvents;
 
 #ifdef __cplusplus
 }

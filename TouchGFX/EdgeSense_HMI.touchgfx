@@ -11,9 +11,9 @@
             "Width": 800,
             "Height": 480,
             "Color": {
-              "Red": 255,
-              "Green": 255,
-              "Blue": 255
+              "Red": 250,
+              "Green": 242,
+              "Blue": 242
             }
           },
           {
@@ -72,6 +72,34 @@
                 }
               }
             ]
+          },
+          {
+            "Type": "Box",
+            "Name": "box2",
+            "X": 93,
+            "Y": 310,
+            "Width": 294,
+            "Height": 61,
+            "Color": {
+              "Red": 240,
+              "Green": 17,
+              "Blue": 17
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea3",
+            "X": 93,
+            "Y": 321,
+            "Width": 294,
+            "Height": 39,
+            "TextId": "__SingleUse_KCD5",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 240,
+              "Green": 228,
+              "Blue": 228
+            }
           }
         ],
         "Interactions": []

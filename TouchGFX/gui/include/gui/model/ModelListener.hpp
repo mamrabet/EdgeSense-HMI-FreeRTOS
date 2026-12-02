@@ -11,6 +11,7 @@ public:
     virtual ~ModelListener() {}
 
     virtual void updateTelemetry(SensorData_t data){}
+    virtual void updateAlarmState(bool isAlarm){}
 
     void bind(Model* m)
     {

@@ -51,6 +51,7 @@ volatile uint32_t g_heartbeat_count = 0;
 
 QueueHandle_t xSensorQueue = NULL;
 volatile uint32_t g_queue_sent_count = 0; // For Live Expressions
+volatile uint32_t g_alarm_triggers = 0;
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -66,18 +67,15 @@ const osThreadAttr_t TouchGFXTask_attributes = {
   .priority = (osPriority_t) osPriorityLow,
   .stack_size = 8192 * 4
 };
+EventGroupHandle_t xSystemEvents;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 void HeartbeatTask(void *argument)
 {
-    for (;;) // Every FreeRTOS task must be an infinite loop (never return!)
+    for (;;)
     {
         g_heartbeat_count++;
-
-        // Optional: if you know your board's LED pin, toggle it here:
-        // HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-
         vTaskDelay(pdMS_TO_TICKS(500)); // Block for 500 ms (lets TouchGFX_Task run)
     }
 }
@@ -101,10 +99,39 @@ void SensorTask(void *argument)
         {
             g_queue_sent_count++;
         }
-
-        vTaskDelay(pdMS_TO_TICKS(100)); // 10 Hz sample rate
+        if( xSystemEvents != NULL )
+        	    {
+        if(data.temperature_c > 50.0f){
+        	xEventGroupSetBits( xSystemEvents, EVT_TEMP_HIGH );
+        } else {
+        	xEventGroupClearBits( xSystemEvents, EVT_TEMP_HIGH );
+        }
+        vTaskDelay(pdMS_TO_TICKS(250)); // 10 Hz sample rate
+        }
     }
 }
+
+
+void AlarmTask(void *argument)
+    {
+	EventBits_t uxBits;
+
+        for (;;)
+        {
+
+            uxBits = xEventGroupWaitBits(
+                xSystemEvents,
+				EVT_TEMP_HIGH,
+				pdFALSE ,
+                pdTRUE,
+				portMAX_DELAY
+            );
+
+            g_alarm_triggers++;
+
+            vTaskDelay(pdMS_TO_TICKS(500));
+        }
+    }
 /* USER CODE END FunctionPrototypes */
 
 /* USER CODE BEGIN 5 */
@@ -183,10 +210,14 @@ void MX_FREERTOS_Init(void) {
 	xTaskCreate(HeartbeatTask, "Heartbeat", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
 	xSensorQueue = xQueueCreate(10, sizeof(SensorData_t));
 	xTaskCreate(SensorTask, "SensorTask", 512, NULL, tskIDLE_PRIORITY + 2, NULL);
+	xTaskCreate(AlarmTask, "AlarmTask", 512, NULL, tskIDLE_PRIORITY + 3, NULL);
+
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
   /* add events, ... */
+	xSystemEvents = xEventGroupCreate();
+
   /* USER CODE END RTOS_EVENTS */
 
 }
