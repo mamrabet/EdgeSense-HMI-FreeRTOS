@@ -12,6 +12,8 @@ enum LANGUAGES
 
 enum TEXTS
 {
+    T___SINGLEUSE_K12F,
+    T___SINGLEUSE_F32N,
     NUMBER_OF_TEXT_KEYS
 };
 

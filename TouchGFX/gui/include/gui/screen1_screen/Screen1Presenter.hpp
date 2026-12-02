@@ -3,6 +3,8 @@
 
 #include <gui/model/ModelListener.hpp>
 #include <mvp/Presenter.hpp>
+#include "app_telemetry.h"
+
 
 using namespace touchgfx;
 
@@ -26,6 +28,7 @@ public:
     virtual void deactivate();
 
     virtual ~Screen1Presenter() {}
+    virtual void updateTelemetry(SensorData_t data);
 
 private:
     Screen1Presenter();

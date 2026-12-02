@@ -66,7 +66,8 @@ extern const touchgfx::TypedText::TypedTextData* const typedTextDatabaseArray[];
 
 TEXT_LOCATION_FLASH_PRAGMA
 KEEP extern const touchgfx::Unicode::UnicodeChar texts_all_languages[] TEXT_LOCATION_FLASH_ATTRIBUTE = {
-    0 // No texts in application
+    0x54, 0x65, 0x6d, 0x70, 0x65, 0x72, 0x61, 0x74, 0x75, 0x72, 0x65, 0x2, 0x0, // @0 "Temperature<>"
+    0x52, 0x50, 0x4d, 0x2, 0x0 // @13 "RPM<>"
 };
 
 TEXT_LOCATION_FLASH_PRAGMA

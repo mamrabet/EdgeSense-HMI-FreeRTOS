@@ -2,13 +2,15 @@
 #define MODELLISTENER_HPP
 
 #include <gui/model/Model.hpp>
-
+#include "app_telemetry.h"
 class ModelListener
 {
 public:
     ModelListener() : model(0) {}
     
     virtual ~ModelListener() {}
+
+    virtual void updateTelemetry(SensorData_t data){}
 
     void bind(Model* m)
     {

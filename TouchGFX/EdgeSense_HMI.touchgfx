@@ -3,7 +3,77 @@
     "Screens": [
       {
         "Name": "Screen1",
-        "Components": [],
+        "CanvasBufferSize": 12000,
+        "Components": [
+          {
+            "Type": "Box",
+            "Name": "box1",
+            "Width": 800,
+            "Height": 480,
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea1",
+            "X": 93,
+            "Y": 105,
+            "Width": 128,
+            "Height": 30,
+            "TextId": "__SingleUse_F32N",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            },
+            "WideTextAction": 6
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea2",
+            "X": 93,
+            "Y": 177,
+            "Width": 221,
+            "Height": 31,
+            "TextId": "__SingleUse_K12F",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "DynamicGraph",
+            "Name": "dynamicGraph1",
+            "X": 374,
+            "Y": 105,
+            "Width": 320,
+            "Height": 240,
+            "DataSeed": -1792351550,
+            "NumberOfValues": 100,
+            "MaxY": 100.0,
+            "Precision": "1",
+            "LastIndex": 99,
+            "XAxisScale": 1.0,
+            "InsertRandomValues": true,
+            "GraphType": "GraphWrapClear",
+            "GraphDrawers": [
+              {
+                "Type": "LineDrawer",
+                "LineWidth": 2,
+                "FileNameImage": "",
+                "Color": {
+                  "Red": 20,
+                  "Green": 151,
+                  "Blue": 197
+                }
+              }
+            ]
+          }
+        ],
         "Interactions": []
       }
     ],

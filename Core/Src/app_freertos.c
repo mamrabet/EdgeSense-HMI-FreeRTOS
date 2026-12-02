@@ -22,7 +22,11 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include <math.h>
+#include "app_telemetry.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -42,7 +46,11 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
+volatile uint32_t g_heartbeat_count = 0;
 
+
+QueueHandle_t xSensorQueue = NULL;
+volatile uint32_t g_queue_sent_count = 0; // For Live Expressions
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -61,7 +69,42 @@ const osThreadAttr_t TouchGFXTask_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
+void HeartbeatTask(void *argument)
+{
+    for (;;) // Every FreeRTOS task must be an infinite loop (never return!)
+    {
+        g_heartbeat_count++;
 
+        // Optional: if you know your board's LED pin, toggle it here:
+        // HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+
+        vTaskDelay(pdMS_TO_TICKS(500)); // Block for 500 ms (lets TouchGFX_Task run)
+    }
+}
+
+void SensorTask(void *argument)
+{
+    SensorData_t data;
+    float phase = 0.0f;
+
+    for (;;)
+    {
+        // Simulate smooth industrial sensor data
+        phase += 0.1f;
+        data.temperature_c = 45.0f + 10.0f * sinf(phase);
+        data.rpm           = (uint16_t)(1500 + 200 * cosf(phase));
+        data.current_a     = 3.2f + 0.5f * sinf(phase * 2.0f);
+        data.timestamp_ms  = xTaskGetTickCount();
+
+        // Send to queue (wait up to 10 ms if full)
+        if (xQueueSend(xSensorQueue, &data, pdMS_TO_TICKS(10)) == pdPASS)
+        {
+            g_queue_sent_count++;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(100)); // 10 Hz sample rate
+    }
+}
 /* USER CODE END FunctionPrototypes */
 
 /* USER CODE BEGIN 5 */
@@ -137,6 +180,9 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+	xTaskCreate(HeartbeatTask, "Heartbeat", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
+	xSensorQueue = xQueueCreate(10, sizeof(SensorData_t));
+	xTaskCreate(SensorTask, "SensorTask", 512, NULL, tskIDLE_PRIORITY + 2, NULL);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */

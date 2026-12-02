@@ -7,6 +7,10 @@ Screen1Presenter::Screen1Presenter(Screen1View& v)
 
 }
 
+void Screen1Presenter::updateTelemetry(SensorData_t data){
+	view.updateTelemetry(data);
+}
+
 void Screen1Presenter::activate()
 {
 
