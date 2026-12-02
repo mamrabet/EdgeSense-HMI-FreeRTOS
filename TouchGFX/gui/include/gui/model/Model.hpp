@@ -12,6 +12,8 @@ public:
     {
         modelListener = listener;
     }
+    float changeThreshold(float delta);
+    float getThreshold();
 
     void tick();
 protected:

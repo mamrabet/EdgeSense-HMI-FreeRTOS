@@ -6,7 +6,8 @@
 #include <touchgfx/Color.hpp>
 #include <texts/TextKeysAndLanguages.hpp>
 
-Screen1ViewBase::Screen1ViewBase()
+Screen1ViewBase::Screen1ViewBase() :
+    flexButtonCallback(this, &Screen1ViewBase::flexButtonCallbackHandler)
 {
     touchgfx::CanvasWidgetRenderer::setupBuffer(canvasBuffer, CANVAS_BUFFER_SIZE);
 
@@ -157,6 +158,34 @@ Screen1ViewBase::Screen1ViewBase()
     textArea3.setLinespacing(0);
     textArea3.setTypedText(touchgfx::TypedText(T___SINGLEUSE_KCD5));
     add(textArea3);
+
+    flexButton1.setBoxWithBorderPosition(0, 0, 50, 50);
+    flexButton1.setBorderSize(5);
+    flexButton1.setBoxWithBorderColors(touchgfx::Color::getColorFromRGB(0, 102, 153), touchgfx::Color::getColorFromRGB(0, 153, 204), touchgfx::Color::getColorFromRGB(0, 51, 102), touchgfx::Color::getColorFromRGB(51, 102, 153));
+    flexButton1.setText(TypedText(T___SINGLEUSE_CK16));
+    flexButton1.setTextPosition(0, 0, 50, 50);
+    flexButton1.setTextColors(touchgfx::Color::getColorFromRGB(250, 242, 242), touchgfx::Color::getColorFromRGB(10, 10, 10));
+    flexButton1.setAction(flexButtonCallback);
+    flexButton1.setPosition(93, 386, 50, 50);
+    add(flexButton1);
+
+    flexButton2.setBoxWithBorderPosition(0, 0, 50, 50);
+    flexButton2.setBorderSize(5);
+    flexButton2.setBoxWithBorderColors(touchgfx::Color::getColorFromRGB(0, 102, 153), touchgfx::Color::getColorFromRGB(0, 153, 204), touchgfx::Color::getColorFromRGB(0, 51, 102), touchgfx::Color::getColorFromRGB(51, 102, 153));
+    flexButton2.setText(TypedText(T___SINGLEUSE_SSGY));
+    flexButton2.setTextPosition(0, 0, 50, 50);
+    flexButton2.setTextColors(touchgfx::Color::getColorFromRGB(250, 245, 245), touchgfx::Color::getColorFromRGB(10, 10, 10));
+    flexButton2.setAction(flexButtonCallback);
+    flexButton2.setPosition(171, 386, 50, 50);
+    add(flexButton2);
+
+    textArea4.setPosition(240, 399, 178, 29);
+    textArea4.setColor(touchgfx::Color::getColorFromRGB(0, 0, 0));
+    textArea4.setLinespacing(0);
+    textArea4Buffer[0] = 0;
+    textArea4.setWildcard(textArea4Buffer);
+    textArea4.setTypedText(touchgfx::TypedText(T___SINGLEUSE_F468));
+    add(textArea4);
 }
 
 Screen1ViewBase::~Screen1ViewBase()
@@ -167,4 +196,22 @@ Screen1ViewBase::~Screen1ViewBase()
 void Screen1ViewBase::setupScreen()
 {
 
+}
+
+void Screen1ViewBase::flexButtonCallbackHandler(const touchgfx::AbstractButtonContainer& src)
+{
+    if (&src == &flexButton1)
+    {
+        //onThresholdUp
+        //When flexButton1 clicked call virtual function
+        //Call onThresholdUp
+        onThresholdUp();
+    }
+    if (&src == &flexButton2)
+    {
+        //onThresholdDown
+        //When flexButton2 clicked call virtual function
+        //Call onThresholdDown
+        onThresholdDown();
+    }
 }

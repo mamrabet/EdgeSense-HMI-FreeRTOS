@@ -23,3 +23,37 @@ void Model::tick()
 	 isAlarm = ((uxCurrentBits & EVT_TEMP_HIGH) != 0);
 	 if (modelListener != nullptr) modelListener->updateAlarmState(isAlarm);
 }
+
+
+float Model::changeThreshold(float delta){
+	float current = 50.0f;
+	if (xConfigMutex != NULL){
+		if (xSemaphoreTake(xConfigMutex, pdMS_TO_TICKS(5)) == pdTRUE){
+
+			g_system_config.temp_alarm_threshold += delta;
+				if (g_system_config.temp_alarm_threshold < 35.0f) {
+					g_system_config.temp_alarm_threshold = 35.0f;
+				}
+
+				if( g_system_config.temp_alarm_threshold > 60.0f){
+					g_system_config.temp_alarm_threshold = 60.0f;
+				}
+
+					current = g_system_config.temp_alarm_threshold;
+
+				xSemaphoreGive(xConfigMutex);
+		}
+	}
+	return current;
+}
+
+float Model::getThreshold(){
+	float current = 50.0f;
+	if (xConfigMutex != NULL){
+		if (xSemaphoreTake(xConfigMutex, pdMS_TO_TICKS(5)) == pdTRUE){
+				current = g_system_config.temp_alarm_threshold;
+				xSemaphoreGive(xConfigMutex);
+		}
+	}
+	return current;
+}

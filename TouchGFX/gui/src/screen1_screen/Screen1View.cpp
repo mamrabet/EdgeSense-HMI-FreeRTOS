@@ -34,3 +34,16 @@ void Screen1View::updateAlarmState(bool isAlarm){
 
 	}
 }
+
+void Screen1View::onThresholdUp(){
+	presenter->changeThreshold(+1.0f);
+}
+
+void Screen1View::onThresholdDown(){
+	presenter->changeThreshold(-1.0f);
+}
+
+void Screen1View::updateThresholdText(float limit){
+	Unicode::snprintfFloat(textArea4Buffer, TEXTAREA4_SIZE,  "%.1f",limit);
+	textArea4.invalidate();
+}

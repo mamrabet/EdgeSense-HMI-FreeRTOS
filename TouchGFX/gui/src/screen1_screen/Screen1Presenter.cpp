@@ -17,10 +17,15 @@ void Screen1Presenter::updateAlarmState(bool isAlarm){
 
 void Screen1Presenter::activate()
 {
-
+	view.updateThresholdText(model->getThreshold());
 }
 
 void Screen1Presenter::deactivate()
 {
 
+}
+
+void Screen1Presenter::changeThreshold(float delta){
+	float newLimit = model->changeThreshold(delta);
+	view.updateThresholdText(newLimit);
 }

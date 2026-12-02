@@ -6,6 +6,15 @@
   <Texts>
     <TextGroup Id="Group1" />
     <TextGroup Id="Unsorted">
+      <Text Id="__SingleUse_F468" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Temp limit: &lt;value&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_SSGY" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">-</Translation>
+      </Text>
+      <Text Id="__SingleUse_CK16" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">+</Translation>
+      </Text>
       <Text Id="__SingleUse_KCD5" Alignment="Left" TypographyId="Default">
         <Translation Language="GB">HIGH TEMP ALARM !</Translation>
       </Text>
@@ -18,7 +27,7 @@
     </TextGroup>
   </Texts>
   <Typographies>
-    <Typography Id="Default" Font="verdana.ttf" Size="28" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacters=".-" WildcardCharacterRanges="0-9" />
+    <Typography Id="Default" Font="verdana.ttf" Size="20" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacters=".-" WildcardCharacterRanges="0-9" />
     <Typography Id="Large" Font="verdana.ttf" Size="40" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" />
     <Typography Id="Small" Font="verdana.ttf" Size="10" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" />
   </Typographies>

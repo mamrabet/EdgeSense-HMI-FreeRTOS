@@ -52,6 +52,9 @@ volatile uint32_t g_heartbeat_count = 0;
 QueueHandle_t xSensorQueue = NULL;
 volatile uint32_t g_queue_sent_count = 0; // For Live Expressions
 volatile uint32_t g_alarm_triggers = 0;
+
+SystemConfig_t g_system_config = { .temp_alarm_threshold = 50.0f };
+SemaphoreHandle_t xConfigMutex = NULL;
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -69,6 +72,7 @@ const osThreadAttr_t TouchGFXTask_attributes = {
 };
 EventGroupHandle_t xSystemEvents;
 
+
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 void HeartbeatTask(void *argument)
@@ -84,7 +88,7 @@ void SensorTask(void *argument)
 {
     SensorData_t data;
     float phase = 0.0f;
-
+    float limit = 50.0f;
     for (;;)
     {
         // Simulate smooth industrial sensor data
@@ -100,14 +104,22 @@ void SensorTask(void *argument)
             g_queue_sent_count++;
         }
         if( xSystemEvents != NULL )
-        	    {
-        if(data.temperature_c > 50.0f){
+        {
+
+        	if (xSemaphoreTake(xConfigMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
+        	            limit = g_system_config.temp_alarm_threshold;
+
+        	            xSemaphoreGive(xConfigMutex);
+        	        }
+
+        if(data.temperature_c > limit){
         	xEventGroupSetBits( xSystemEvents, EVT_TEMP_HIGH );
         } else {
         	xEventGroupClearBits( xSystemEvents, EVT_TEMP_HIGH );
         }
-        vTaskDelay(pdMS_TO_TICKS(250)); // 10 Hz sample rate
+
         }
+        vTaskDelay(pdMS_TO_TICKS(100)); // 10 Hz sample rate
     }
 }
 
@@ -190,6 +202,8 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
+xConfigMutex = xSemaphoreCreateMutex();
+
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -217,6 +231,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_EVENTS */
   /* add events, ... */
 	xSystemEvents = xEventGroupCreate();
+
 
   /* USER CODE END RTOS_EVENTS */
 

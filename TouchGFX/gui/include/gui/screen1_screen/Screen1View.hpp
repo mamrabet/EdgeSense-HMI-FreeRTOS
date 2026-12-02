@@ -15,6 +15,9 @@ public:
     virtual void tearDownScreen();
     virtual void updateTelemetry(SensorData_t data);
     virtual void updateAlarmState(bool isAlarm);
+    virtual void onThresholdUp() override;
+    virtual void onThresholdDown() override;
+    void updateThresholdText(float limit);
 
 protected:
 };

@@ -10,7 +10,10 @@ KEEP extern const uint32_t indicesGb[] TEXT_LOCATION_FLASH_ATTRIBUTE;
 // Remap all strings
 TEXT_LOCATION_FLASH_PRAGMA
 KEEP extern const uint32_t indicesGb[] TEXT_LOCATION_FLASH_ATTRIBUTE = {
-    15, // T___SINGLEUSE_KCD5: "HIGH TEMP ALARM !"
+    15, // T___SINGLEUSE_F468: "Temp limit: <>"
+    56, // T___SINGLEUSE_SSGY: "-"
+    54, // T___SINGLEUSE_CK16: "+"
+    29, // T___SINGLEUSE_KCD5: "HIGH TEMP ALARM !"
     0,  // T___SINGLEUSE_K12F: "Temperature: <>"
-    33  // T___SINGLEUSE_F32N: "RPM: <>"
+    47  // T___SINGLEUSE_F32N: "RPM: <>"
 };
