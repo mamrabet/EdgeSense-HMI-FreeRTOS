@@ -85,7 +85,7 @@ void Screen2ViewBase::buttonCallbackHandler(const touchgfx::AbstractButton& src)
     {
         //Interaction1
         //When back clicked change screen to Screen1
-        //Go to Screen1 with screen transition towards West
-        application().gotoScreen1ScreenSlideTransitionWest();
+        //Go to Screen1 with screen transition towards East
+        application().gotoScreen1ScreenWipeTransitionEast();
     }
 }

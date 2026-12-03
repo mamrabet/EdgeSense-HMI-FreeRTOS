@@ -9,7 +9,7 @@
 #include <gui/screen1_screen/Screen1Presenter.hpp>
 #include <touchgfx/widgets/Box.hpp>
 #include <touchgfx/widgets/TextAreaWithWildcard.hpp>
-#include <touchgfx/widgets/graph/GraphWrapAndClear.hpp>
+#include <touchgfx/widgets/graph/GraphScroll.hpp>
 #include <touchgfx/widgets/graph/GraphElements.hpp>
 #include <touchgfx/widgets/canvas/PainterRGB888.hpp>
 #include <touchgfx/widgets/TextArea.hpp>
@@ -47,9 +47,12 @@ protected:
     touchgfx::Box box1;
     touchgfx::TextAreaWithOneWildcard textArea1;
     touchgfx::TextAreaWithOneWildcard textArea2;
-    touchgfx::GraphWrapAndClear<100> dynamicGraph1;
+    touchgfx::GraphScroll<100> dynamicGraph1;
+    touchgfx::GraphElementGridY dynamicGraph1MajorYAxisGrid;
     touchgfx::GraphElementLine dynamicGraph1Line1;
     touchgfx::PainterRGB888 dynamicGraph1Line1Painter;
+    touchgfx::GraphElementArea dynamicGraph1Area1;
+    touchgfx::PainterRGB888 dynamicGraph1Area1Painter;
     touchgfx::Box box2;
     touchgfx::TextArea textArea3;
     touchgfx::TextButtonStyle< touchgfx::BoxWithBorderButtonStyle< touchgfx::ClickButtonTrigger >  >  flexButton1;

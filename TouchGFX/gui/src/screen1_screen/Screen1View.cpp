@@ -20,6 +20,7 @@ void Screen1View::updateTelemetry(SensorData_t data){
 	textArea1.invalidate();
 	Unicode::snprintfFloat( textArea2Buffer ,TEXTAREA2_SIZE, "%.1f",data.temperature_c);
 	textArea2.invalidate();
+	dynamicGraph1.addDataPoint(data.temperature_c);
 }
 
 

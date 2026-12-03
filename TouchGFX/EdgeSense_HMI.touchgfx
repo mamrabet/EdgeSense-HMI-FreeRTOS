@@ -48,19 +48,30 @@
           {
             "Type": "DynamicGraph",
             "Name": "dynamicGraph1",
-            "X": 374,
+            "X": 429,
             "Y": 105,
             "Width": 320,
             "Height": 240,
             "DataSeed": -1792351550,
             "NumberOfValues": 100,
-            "MaxY": 100.0,
+            "MaxY": 65.0,
+            "MinY": 30.0,
             "Precision": "1",
             "LastIndex": 99,
             "XAxisScale": 1.0,
             "InsertRandomValues": true,
-            "GraphType": "GraphWrapClear",
+            "GraphType": "GraphScroll",
             "GraphDrawers": [
+              {
+                "Type": "AreaDrawer",
+                "FileNameImage": "",
+                "Color": {
+                  "Red": 20,
+                  "Green": 151,
+                  "Blue": 197
+                },
+                "Alpha": 113
+              },
               {
                 "Type": "LineDrawer",
                 "LineWidth": 2,
@@ -71,7 +82,17 @@
                   "Blue": 197
                 }
               }
-            ]
+            ],
+            "YAxisGrid": {
+              "Type": "GraphGrid",
+              "Color": {
+                "Red": 20,
+                "Green": 151,
+                "Blue": 197
+              },
+              "Interval": 10.0,
+              "LineWidth": 1
+            }
           },
           {
             "Type": "Box",
@@ -401,8 +422,8 @@
             },
             "Action": {
               "Type": "ActionGotoScreen",
-              "ScreenTransitionType": "ScreenTransitionSlide",
-              "ScreenTransitionDirection": "West",
+              "ScreenTransitionType": "ScreenTransitionWipe",
+              "ScreenTransitionDirection": "East",
               "ActionComponent": "Screen1"
             }
           }

@@ -23,7 +23,7 @@ public:
     // Screen1
     void gotoScreen1ScreenNoTransition();
 
-    void gotoScreen1ScreenSlideTransitionWest();
+    void gotoScreen1ScreenWipeTransitionEast();
 
     // Screen2
     void gotoScreen2ScreenWipeTransitionEast();
@@ -36,7 +36,7 @@ protected:
     // Screen1
     void gotoScreen1ScreenNoTransitionImpl();
 
-    void gotoScreen1ScreenSlideTransitionWestImpl();
+    void gotoScreen1ScreenWipeTransitionEastImpl();
 
     // Screen2
     void gotoScreen2ScreenWipeTransitionEastImpl();
