@@ -1,6 +1,6 @@
 # EdgeSense HMI — Industrial Telemetry & RTOS Diagnostics Hub (STM32U5 + FreeRTOS)
 
-A modular embedded Human-Machine Interface (HMI) built on the **Riverdi 5.0" STM32U5A9** (ARM Cortex-M33) demonstrating production-oriented **FreeRTOS** architecture, inter-task communication, thread-safe synchronization, and real-time runtime diagnostics.
+A modular embedded Human-Machine Interface (HMI) built on the **Riverdi 5.0" STM32U5A9** (ARM Cortex-M33) demonstrating production-oriented **FreeRTOS** architecture, deterministic ISR-to-task signaling, thread-safe synchronization, and real-time runtime diagnostics.
 
 > **Note:** The GUI is intentionally minimal and is not the focus of this project; it serves as a lightweight live interface to exercise and visualize the underlying FreeRTOS architecture.
 
@@ -21,10 +21,13 @@ A modular embedded Human-Machine Interface (HMI) built on the **Riverdi 5.0" STM
 
 ```mermaid
 flowchart LR
-    ST["SensorTask (Prio +2, 10 Hz)"] -->|xQueueSend| SQ(["xSensorQueue (len 10)"])
+    ISR["10 Hz Tick/Timer ISR"] -->|vTaskNotifyGiveFromISR| ST["SensorTask (Prio +2, 10 Hz)"]
+    ST -->|xQueueSend| SQ(["xSensorQueue (len 10)"])
+    ST -->|xStreamBufferSend| SB(["xLogStreamBuffer (256 B)"])
     ST -->|Set / Clear Bit| EG(["xSystemEvents (Event Group)"])
     ST <-->|Take / Give| MX(["xConfigMutex (Priority Inheritance)"])
 
+    SB -->|xStreamBufferReceive| LT["LoggerTask (Prio +1)"]
     EG -->|xEventGroupWaitBits| AT["AlarmTask (Prio +3, Event-Driven)"]
 
     HT["1 Hz Software Timer (Tmr Svc)"] -->|xQueueOverwrite| HQ(["xHealthQueue (1-Slot Mailbox)"])
@@ -43,13 +46,15 @@ flowchart LR
 
 | Concept | Implementation | Engineering Rationale |
 | :--- | :--- | :--- |
-| **Tasks & Priority Preemption** | `AlarmTask` (+3), `SensorTask` (+2), `HeartbeatTask` (+1), `TouchGFX_Task` | Safety-critical alarm handling preempts sensor sampling and background work; all delays use blocking `vTaskDelay()` instead of busy-waiting. |
-| **Queues (Producer–Consumer)** | `xSensorQueue` (`SensorData_t`, depth 10) | Decouples 10 Hz sensor acquisition from the 60 FPS UI task without shared global state or race conditions. UI polls with `0`-tick timeout so rendering never stalls. |
-| **Event Groups** | `xSystemEvents` (`EVT_TEMP_HIGH`) | Thread-safe bitmask for system state. `AlarmTask` blocks at 0% CPU via `xEventGroupWaitBits(..., xClearOnExit = pdFALSE)` so the UI can also observe the active state without race conditions. |
-| **Mutex (Priority Inheritance)** | `xConfigMutex` protecting `g_system_config` | Protects the operator-adjustable temperature alarm threshold shared between `TouchGFX_Task` (writer) and `SensorTask` (reader). Minimized lock duration (copy-and-release) prevents blocking and priority inversion. |
+| **Tasks & Priority Preemption** | `AlarmTask` (+3), `SensorTask` (+2), `HeartbeatTask` (+1), `LoggerTask` (+1), `TouchGFX_Task` | Safety-critical alarm handling preempts sensor sampling and logging; all tasks yield via blocking RTOS calls rather than busy-waiting. |
+| **Direct-to-Task Notifications (`FromISR`)** | `vTaskNotifyGiveFromISR()` → `ulTaskNotifyTake()` | Triggers `SensorTask` at deterministic 10 Hz from ISR context with zero extra heap RAM and ~45% lower latency than a Binary Semaphore. |
+| **Queues (Producer–Consumer)** | `xSensorQueue` (`SensorData_t`, depth 10) | Decouples 10 Hz sensor acquisition from the 60 FPS UI task without shared global state. UI polls with `0`-tick timeout so rendering never stalls. |
+| **Stream Buffers** | `xLogStreamBuffer` (256 B, trigger level 16) → `LoggerTask` | Efficiently streams variable-length CSV telemetry bytes from `SensorTask` to `LoggerTask` without blocking real-time sampling. |
+| **Event Groups** | `xSystemEvents` (`EVT_TEMP_HIGH`) | Thread-safe bitmask for system state. `AlarmTask` blocks at 0% CPU via `xEventGroupWaitBits(..., xClearOnExit = pdFALSE)` so the UI can observe the active state concurrently. |
+| **Mutex (Priority Inheritance)** | `xConfigMutex` protecting `g_system_config` | Protects the operator-adjustable temperature alarm threshold shared between `TouchGFX_Task` (writer) and `SensorTask` (reader). |
 | **Software Timers** | 1 Hz auto-reload `xTimerCreate()` | Samples system health once per second inside the FreeRTOS Timer Daemon without allocating a dedicated task stack. |
-| **Mailbox Pattern** | `xHealthQueue` (depth 1) + `xQueueOverwrite()` | Always retains the most recent `RtosHealth_t` snapshot and never overflows even when the user is not viewing the Diagnostics screen. |
-| **Runtime Diagnostics** | `xPortGetFreeHeapSize()`, `xPortGetMinimumEverFreeHeapSize()`, `uxTaskGetStackHighWaterMark()` | Monitors live `heap_4` usage, leak detection (min-ever heap), per-task stack headroom, and system uptime on a dedicated **RTOS Health** screen. |
+| **Mailbox Pattern** | `xHealthQueue` (depth 1) + `xQueueOverwrite()` | Retains the latest `RtosHealth_t` snapshot and never overflows even when the Diagnostics screen is not active. |
+| **Runtime Diagnostics & Safety Hooks** | `xPortGetFreeHeapSize()`, `uxTaskGetStackHighWaterMark()`, `StackOverflow` (level 2) & `MallocFailed` hooks | Monitors live `heap_4` usage, leak detection (min-ever heap), per-task stack headroom, and traps any stack overflow or allocation failure immediately. |
 
 ---
 
