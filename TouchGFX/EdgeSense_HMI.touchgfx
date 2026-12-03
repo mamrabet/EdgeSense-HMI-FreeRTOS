@@ -322,6 +322,20 @@
           },
           {
             "Type": "TextArea",
+            "Name": "cpu",
+            "X": 70,
+            "Y": 376,
+            "Width": 301,
+            "Height": 24,
+            "TextId": "__SingleUse_JCAM",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 8
+            }
+          },
+          {
+            "Type": "TextArea",
             "Name": "minheap",
             "X": 70,
             "Y": 153,
@@ -380,7 +394,7 @@
             "Type": "TextArea",
             "Name": "freeheap",
             "X": 70,
-            "Y": 101,
+            "Y": 88,
             "Width": 301,
             "Height": 24,
             "TextId": "__SingleUse_UQLC",
@@ -411,6 +425,20 @@
             "TextId": "__SingleUse_UF3C",
             "TextRotation": "0",
             "AutoSize": true
+          },
+          {
+            "Type": "TextArea",
+            "Name": "logText",
+            "X": 70,
+            "Y": 438,
+            "Width": 342,
+            "Height": 36,
+            "TextId": "__SingleUse_YX9T",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 32
+            }
           }
         ],
         "Interactions": [

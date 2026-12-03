@@ -29,6 +29,7 @@ protected:
      */
     touchgfx::Box __background;
     touchgfx::Box box1;
+    touchgfx::TextAreaWithOneWildcard cpu;
     touchgfx::TextAreaWithOneWildcard minheap;
     touchgfx::TextAreaWithOneWildcard sensorstack;
     touchgfx::TextAreaWithOneWildcard alarmstack;
@@ -36,10 +37,13 @@ protected:
     touchgfx::TextAreaWithOneWildcard freeheap;
     touchgfx::Button back;
     touchgfx::TextArea textArea1;
+    touchgfx::TextAreaWithOneWildcard logText;
 
     /*
      * Wildcard Buffers
      */
+    static const uint16_t CPU_SIZE = 8;
+    touchgfx::Unicode::UnicodeChar cpuBuffer[CPU_SIZE];
     static const uint16_t MINHEAP_SIZE = 16;
     touchgfx::Unicode::UnicodeChar minheapBuffer[MINHEAP_SIZE];
     static const uint16_t SENSORSTACK_SIZE = 16;
@@ -50,6 +54,8 @@ protected:
     touchgfx::Unicode::UnicodeChar uptimeBuffer[UPTIME_SIZE];
     static const uint16_t FREEHEAP_SIZE = 16;
     touchgfx::Unicode::UnicodeChar freeheapBuffer[FREEHEAP_SIZE];
+    static const uint16_t LOGTEXT_SIZE = 32;
+    touchgfx::Unicode::UnicodeChar logTextBuffer[LOGTEXT_SIZE];
 
 private:
 

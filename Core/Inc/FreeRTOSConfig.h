@@ -51,6 +51,10 @@
 #if defined(__ICCARM__) || defined(__ARMCC_VERSION) || defined(__GNUC__)
 #include <stdint.h>
 extern uint32_t SystemCoreClock;
+extern void vConfigureDWT(void);
+extern uint32_t ulGetDWTCount(void);
+#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS() vConfigureDWT()
+#define portGET_RUN_TIME_COUNTER_VALUE() ulGetDWTCount()
 #endif
 #ifndef CMSIS_device_header
 #define CMSIS_device_header "stm32u5xx.h"
@@ -103,7 +107,7 @@ extern uint32_t SystemCoreClock;
 #define configUSE_TIMERS                         1
 #define configTIMER_TASK_PRIORITY                ( 2 )
 #define configTIMER_QUEUE_LENGTH                 10
-#define configTIMER_TASK_STACK_DEPTH             128
+#define configTIMER_TASK_STACK_DEPTH             256
 
 /* The following flag must be enabled only when using newlib */
 #define configUSE_NEWLIB_REENTRANT          1
@@ -168,6 +172,7 @@ header file. */
 
 /* USER CODE BEGIN Defines */
 /* Section where parameter definitions can be added (for instance, to override default ones in FreeRTOS.h) */
+#define configGENERATE_RUN_TIME_STATS 1
 /* USER CODE END Defines */
 
 #endif /* FREERTOS_CONFIG_H */

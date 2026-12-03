@@ -17,6 +17,14 @@ Screen2ViewBase::Screen2ViewBase() :
     box1.setColor(touchgfx::Color::getColorFromRGB(255, 255, 255));
     add(box1);
 
+    cpu.setPosition(70, 376, 301, 24);
+    cpu.setColor(touchgfx::Color::getColorFromRGB(0, 0, 0));
+    cpu.setLinespacing(0);
+    cpuBuffer[0] = 0;
+    cpu.setWildcard(cpuBuffer);
+    cpu.setTypedText(touchgfx::TypedText(T___SINGLEUSE_JCAM));
+    add(cpu);
+
     minheap.setPosition(70, 153, 301, 21);
     minheap.setColor(touchgfx::Color::getColorFromRGB(0, 0, 0));
     minheap.setLinespacing(0);
@@ -49,7 +57,7 @@ Screen2ViewBase::Screen2ViewBase() :
     uptime.setTypedText(touchgfx::TypedText(T___SINGLEUSE_O8EK));
     add(uptime);
 
-    freeheap.setPosition(70, 101, 301, 24);
+    freeheap.setPosition(70, 88, 301, 24);
     freeheap.setColor(touchgfx::Color::getColorFromRGB(0, 0, 0));
     freeheap.setLinespacing(0);
     freeheapBuffer[0] = 0;
@@ -67,6 +75,14 @@ Screen2ViewBase::Screen2ViewBase() :
     textArea1.setLinespacing(0);
     textArea1.setTypedText(touchgfx::TypedText(T___SINGLEUSE_UF3C));
     add(textArea1);
+
+    logText.setPosition(70, 438, 342, 36);
+    logText.setColor(touchgfx::Color::getColorFromRGB(0, 0, 0));
+    logText.setLinespacing(0);
+    logTextBuffer[0] = 0;
+    logText.setWildcard(logTextBuffer);
+    logText.setTypedText(touchgfx::TypedText(T___SINGLEUSE_YX9T));
+    add(logText);
 }
 
 Screen2ViewBase::~Screen2ViewBase()

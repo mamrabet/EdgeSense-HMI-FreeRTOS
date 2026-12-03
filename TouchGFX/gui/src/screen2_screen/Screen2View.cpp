@@ -30,4 +30,10 @@ void Screen2View::updateRtosHealth(RtosHealth_t health){
 
     Unicode::snprintf(uptimeBuffer, UPTIME_SIZE, "%u", (unsigned int)health.uptime_sec);
     uptime.invalidate();
+
+    Unicode::snprintf(cpuBuffer, CPU_SIZE, "%u",  (unsigned int)health.cpu_load_pct);
+    cpu.invalidate();
+
+    Unicode::fromUTF8((const uint8_t *)health.last_log, logTextBuffer, LOGTEXT_SIZE);
+    logText.invalidate();
 }

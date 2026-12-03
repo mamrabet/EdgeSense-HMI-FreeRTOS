@@ -33,6 +33,8 @@ typedef struct{
  uint32_t sensor_stack_hwm;
  uint32_t alarm_stack_hwm;
  uint32_t uptime_sec;
+ uint8_t cpu_load_pct;
+ char last_log[32];
 }RtosHealth_t ;
 
 

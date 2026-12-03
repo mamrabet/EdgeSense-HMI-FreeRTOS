@@ -29,6 +29,7 @@
 #include "app_telemetry.h"
 #include <stdio.h>
 #include <string.h>
+#include "usart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -74,6 +75,10 @@ TaskHandle_t xAlarmTaskHandle = NULL;
 
 SystemConfig_t g_system_config = { .temp_alarm_threshold = 50.0f };
 SemaphoreHandle_t xConfigMutex = NULL;
+
+static StackType_t xHeartbeatStack[256];
+static StaticTask_t xHeartbeatTCB;
+
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -94,6 +99,8 @@ EventGroupHandle_t xSystemEvents;
 StreamBufferHandle_t xLogStreamBuffer = NULL;
 volatile char g_last_log[64];
 volatile uint32_t g_log_lines_rx = 0;
+
+SemaphoreHandle_t xUartMutex = NULL;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -173,6 +180,10 @@ void LoggerTask(void *argument)
 			memcpy ((void *)g_last_log, rxBuf, n + 1);
 			g_log_lines_rx++;
 		}
+		if (xSemaphoreTake(xUartMutex, pdMS_TO_TICKS(100)) == pdTRUE) {
+			HAL_UART_Transmit(&huart1, (uint8_t *)rxBuf, (uint16_t)n, 50);
+			xSemaphoreGive(xUartMutex);
+		}
 	}
 }
 
@@ -199,17 +210,59 @@ void AlarmTask(void *argument)
 
 void HealthTimerCallback(TimerHandle_t xTimer){
 
+	static uint32_t prevIdle = 0;
+	static uint32_t prevTotal = 0;
+	static uint32_t idleNow = 0;
+	static configRUN_TIME_COUNTER_TYPE totalNow = 0;
+
+	uint32_t idlePct ;
+	static TaskStatus_t tasks[12];
+	UBaseType_t count = uxTaskGetSystemState(tasks, 12, &totalNow);
+	for (UBaseType_t i = 0; i < count; i++){
+		if(strcmp(tasks[i].pcTaskName, "IDLE") == 0) {
+			idleNow = tasks[i].ulRunTimeCounter;
+			break;
+		}
+
+	}
+
+	uint32_t deltaIdle = idleNow - prevIdle;
+
+	uint32_t deltaTotal = totalNow - prevTotal;
+
+	prevIdle = idleNow;
+	prevTotal = totalNow;
+	if (deltaTotal > 0){
+		idlePct = (uint32_t)(((uint64_t)deltaIdle * 100ULL) / deltaTotal);
+		if (idlePct>100) idlePct = 100;
+	}
+
 	g_rtos_health= (RtosHealth_t){
 	    .free_heap        = xPortGetFreeHeapSize(),
 	    .min_heap         = xPortGetMinimumEverFreeHeapSize(),
 	    .sensor_stack_hwm = uxTaskGetStackHighWaterMark(xSensorTaskHandle),
 	    .alarm_stack_hwm  = uxTaskGetStackHighWaterMark(xAlarmTaskHandle),
-	    .uptime_sec       = xTaskGetTickCount() / configTICK_RATE_HZ
+	    .uptime_sec       = xTaskGetTickCount() / configTICK_RATE_HZ,
+		.cpu_load_pct = (uint8_t)(100 - idlePct)
 	};
+	taskENTER_CRITICAL();
+    strncpy(g_rtos_health.last_log, (const char *)g_last_log, sizeof(g_rtos_health.last_log) - 1);
+    g_rtos_health.last_log[sizeof(g_rtos_health.last_log) - 1] = '\0';
+    taskEXIT_CRITICAL();
 
 	xQueueOverwrite(xHealthQueue, &g_rtos_health);
 
 
+}
+
+void vConfigureDWT(void){
+	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+	DWT->CYCCNT = 0;
+	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+uint32_t ulGetDWTCount(void){
+	return DWT->CYCCNT;
 }
 /* USER CODE END FunctionPrototypes */
 
@@ -278,6 +331,7 @@ void MX_FREERTOS_Init(void) {
   /* add semaphores, ... */
    xConfigMutex = xSemaphoreCreateMutex();
    xLogStreamBuffer = xStreamBufferCreate(256, 16);
+   xUartMutex = xSemaphoreCreateMutex();
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -309,7 +363,7 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
-	xTaskCreate(HeartbeatTask, "Heartbeat", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
+    xTaskCreateStatic(HeartbeatTask, "Heartbeat", 256, NULL, tskIDLE_PRIORITY + 1, xHeartbeatStack, &xHeartbeatTCB);
 	xSensorQueue = xQueueCreate(10, sizeof(SensorData_t));
 	xTaskCreate(SensorTask, "SensorTask", 512, NULL, tskIDLE_PRIORITY + 2, &xSensorTaskHandle);
 	xTaskCreate(AlarmTask, "AlarmTask", 512, NULL, tskIDLE_PRIORITY + 3, &xAlarmTaskHandle);
