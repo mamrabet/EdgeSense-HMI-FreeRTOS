@@ -12,6 +12,7 @@ void Model::tick()
 
 	 SensorData_t data;
 	 EventBits_t uxCurrentBits;
+	 RtosHealth_t health;
 	 bool isAlarm;
 	 if(xQueueReceive(xSensorQueue, &data, 0)== pdPASS ){
 		 if (modelListener != nullptr) modelListener->updateTelemetry(data);
@@ -22,6 +23,12 @@ void Model::tick()
 	 }
 	 isAlarm = ((uxCurrentBits & EVT_TEMP_HIGH) != 0);
 	 if (modelListener != nullptr) modelListener->updateAlarmState(isAlarm);
+
+	 if (xHealthQueue != NULL){
+		 if(xQueueReceive(xHealthQueue, &health, 0)== pdPASS ){
+			 if (modelListener != nullptr) modelListener->updateRtosHealth(health);
+		 }
+	 }
 }
 
 

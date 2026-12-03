@@ -218,6 +218,33 @@
               "UseBuffer": true,
               "BufferSize": 16
             }
+          },
+          {
+            "Type": "Button",
+            "Name": "Health",
+            "X": 639,
+            "Y": 403,
+            "Width": 110,
+            "Height": 50,
+            "Pressed": "__generated\\alternate_theme_images_widgets_button_regular_height_50_tiny_round_pressed.png",
+            "Released": "__generated\\alternate_theme_images_widgets_button_regular_height_50_tiny_round_normal.png",
+            "Preset": "alternate_theme\\presets\\button\\regular\\height_50\\tiny_round_normal.json"
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea5",
+            "X": 662,
+            "Y": 416,
+            "Width": 65,
+            "Height": 24,
+            "TextId": "__SingleUse_LZ6M",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 252,
+              "Blue": 252
+            },
+            "AutoSize": true
           }
         ],
         "Interactions": [
@@ -241,6 +268,142 @@
             "Action": {
               "Type": "ActionCustom",
               "FunctionName": "onThresholdDown"
+            }
+          },
+          {
+            "InteractionName": "Interaction1",
+            "Trigger": {
+              "Type": "TriggerClicked",
+              "TriggerComponent": "Health"
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionWipe",
+              "ScreenTransitionDirection": "East",
+              "ActionComponent": "Screen2"
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Screen2",
+        "Components": [
+          {
+            "Type": "Box",
+            "Name": "box1",
+            "Width": 800,
+            "Height": 480,
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "minheap",
+            "X": 70,
+            "Y": 153,
+            "Width": 301,
+            "Height": 21,
+            "TextId": "__SingleUse_RIUF",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "sensorstack",
+            "X": 70,
+            "Y": 207,
+            "Width": 301,
+            "Height": 26,
+            "TextId": "__SingleUse_TLY8",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "alarmstack",
+            "X": 70,
+            "Y": 263,
+            "Width": 301,
+            "Height": 30,
+            "TextId": "__SingleUse_H4J7",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "uptime",
+            "X": 70,
+            "Y": 315,
+            "Width": 301,
+            "Height": 25,
+            "TextId": "__SingleUse_O8EK",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "freeheap",
+            "X": 70,
+            "Y": 101,
+            "Width": 301,
+            "Height": 24,
+            "TextId": "__SingleUse_UQLC",
+            "TextRotation": "0",
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "Button",
+            "Name": "back",
+            "X": 586,
+            "Y": 388,
+            "Width": 110,
+            "Height": 50,
+            "Pressed": "__generated\\alternate_theme_images_widgets_button_regular_height_50_tiny_round_pressed.png",
+            "Released": "__generated\\alternate_theme_images_widgets_button_regular_height_50_tiny_round_action.png",
+            "Preset": "alternate_theme\\presets\\button\\regular\\height_50\\tiny_round_action.json"
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea1",
+            "X": 617,
+            "Y": 401,
+            "Width": 48,
+            "Height": 24,
+            "TextId": "__SingleUse_UF3C",
+            "TextRotation": "0",
+            "AutoSize": true
+          }
+        ],
+        "Interactions": [
+          {
+            "InteractionName": "Interaction1",
+            "Trigger": {
+              "Type": "TriggerClicked",
+              "TriggerComponent": "back"
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionSlide",
+              "ScreenTransitionDirection": "West",
+              "ActionComponent": "Screen1"
             }
           }
         ]

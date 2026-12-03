@@ -50,8 +50,25 @@ volatile uint32_t g_heartbeat_count = 0;
 
 
 QueueHandle_t xSensorQueue = NULL;
+QueueHandle_t xHealthQueue = NULL;
 volatile uint32_t g_queue_sent_count = 0; // For Live Expressions
 volatile uint32_t g_alarm_triggers = 0;
+
+
+RtosHealth_t g_rtos_health = {
+    .free_heap        = 0,
+    .min_heap         = SIZE_MAX,
+    .sensor_stack_hwm = 0,
+    .alarm_stack_hwm  = 0,
+    .uptime_sec       = 0
+};
+
+size_t min_heap;
+uint32_t sensor_stack_hwm;
+uint32_t alarm_stack_hwm;
+uint32_t uptime_sec;
+TaskHandle_t xSensorTaskHandle = NULL;
+TaskHandle_t xAlarmTaskHandle = NULL;
 
 SystemConfig_t g_system_config = { .temp_alarm_threshold = 50.0f };
 SemaphoreHandle_t xConfigMutex = NULL;
@@ -144,6 +161,22 @@ void AlarmTask(void *argument)
             vTaskDelay(pdMS_TO_TICKS(500));
         }
     }
+
+void HealthTimerCallback(TimerHandle_t xTimer){
+
+	RtosHealth_t health;
+	g_rtos_health= (RtosHealth_t){
+	    .free_heap        = xPortGetFreeHeapSize(),
+	    .min_heap         = xPortGetMinimumEverFreeHeapSize(),
+	    .sensor_stack_hwm = uxTaskGetStackHighWaterMark(xSensorTaskHandle),
+	    .alarm_stack_hwm  = uxTaskGetStackHighWaterMark(xAlarmTaskHandle),
+	    .uptime_sec       = xTaskGetTickCount() / configTICK_RATE_HZ
+	};
+
+	xQueueOverwrite(xHealthQueue, &health);
+
+
+}
 /* USER CODE END FunctionPrototypes */
 
 /* USER CODE BEGIN 5 */
@@ -202,29 +235,43 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
-xConfigMutex = xSemaphoreCreateMutex();
+   xConfigMutex = xSemaphoreCreateMutex();
 
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
   /* start timers, add new ones, ... */
+
+   TimerHandle_t xTimer = xTimerCreate(
+      "HealthTimer",
+      pdMS_TO_TICKS(1000),
+      pdTRUE,
+      ( void * ) 0,
+	  HealthTimerCallback
+   );
+
+   if ( xTimer != NULL ) {
+       xTimerStart( xTimer, 0 );
+   }
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
+
+   xHealthQueue = xQueueCreate(1, sizeof(RtosHealth_t));
   /* USER CODE END RTOS_QUEUES */
   /* creation of defaultTask */
-  defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
+   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* creation of TouchGFXTask */
-  TouchGFXTaskHandle = osThreadNew(TouchGFX_Task, NULL, &TouchGFXTask_attributes);
+   TouchGFXTaskHandle = osThreadNew(TouchGFX_Task, NULL, &TouchGFXTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
 	xTaskCreate(HeartbeatTask, "Heartbeat", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
 	xSensorQueue = xQueueCreate(10, sizeof(SensorData_t));
-	xTaskCreate(SensorTask, "SensorTask", 512, NULL, tskIDLE_PRIORITY + 2, NULL);
-	xTaskCreate(AlarmTask, "AlarmTask", 512, NULL, tskIDLE_PRIORITY + 3, NULL);
+	xTaskCreate(SensorTask, "SensorTask", 512, NULL, tskIDLE_PRIORITY + 2, &xSensorTaskHandle);
+	xTaskCreate(AlarmTask, "AlarmTask", 512, NULL, tskIDLE_PRIORITY + 3, &xAlarmTaskHandle);
 
   /* USER CODE END RTOS_THREADS */
 

@@ -6,6 +6,27 @@
   <Texts>
     <TextGroup Id="Group1" />
     <TextGroup Id="Unsorted">
+      <Text Id="__SingleUse_UF3C" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Back</Translation>
+      </Text>
+      <Text Id="__SingleUse_LZ6M" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Health</Translation>
+      </Text>
+      <Text Id="__SingleUse_O8EK" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Uptime: &lt;value&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_H4J7" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Alarm Stack: &lt;value&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_TLY8" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Sensor Stack: &lt;value&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_RIUF" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Min Heap: &lt;value&gt; KB</Translation>
+      </Text>
+      <Text Id="__SingleUse_UQLC" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">Free Heap: &lt;value&gt; KB</Translation>
+      </Text>
       <Text Id="__SingleUse_F468" Alignment="Left" TypographyId="Default">
         <Translation Language="GB">Temp limit: &lt;value&gt;</Translation>
       </Text>

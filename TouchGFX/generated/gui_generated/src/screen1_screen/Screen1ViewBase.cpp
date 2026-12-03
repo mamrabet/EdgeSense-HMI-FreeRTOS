@@ -5,9 +5,11 @@
 #include <touchgfx/canvas_widget_renderer/CanvasWidgetRenderer.hpp>
 #include <touchgfx/Color.hpp>
 #include <texts/TextKeysAndLanguages.hpp>
+#include <images/BitmapDatabase.hpp>
 
 Screen1ViewBase::Screen1ViewBase() :
-    flexButtonCallback(this, &Screen1ViewBase::flexButtonCallbackHandler)
+    flexButtonCallback(this, &Screen1ViewBase::flexButtonCallbackHandler),
+    buttonCallback(this, &Screen1ViewBase::buttonCallbackHandler)
 {
     touchgfx::CanvasWidgetRenderer::setupBuffer(canvasBuffer, CANVAS_BUFFER_SIZE);
 
@@ -186,6 +188,17 @@ Screen1ViewBase::Screen1ViewBase() :
     textArea4.setWildcard(textArea4Buffer);
     textArea4.setTypedText(touchgfx::TypedText(T___SINGLEUSE_F468));
     add(textArea4);
+
+    Health.setXY(639, 403);
+    Health.setBitmaps(touchgfx::Bitmap(BITMAP_ALTERNATE_THEME_IMAGES_WIDGETS_BUTTON_REGULAR_HEIGHT_50_TINY_ROUND_NORMAL_ID), touchgfx::Bitmap(BITMAP_ALTERNATE_THEME_IMAGES_WIDGETS_BUTTON_REGULAR_HEIGHT_50_TINY_ROUND_PRESSED_ID));
+    Health.setAction(buttonCallback);
+    add(Health);
+
+    textArea5.setXY(662, 416);
+    textArea5.setColor(touchgfx::Color::getColorFromRGB(255, 252, 252));
+    textArea5.setLinespacing(0);
+    textArea5.setTypedText(touchgfx::TypedText(T___SINGLEUSE_LZ6M));
+    add(textArea5);
 }
 
 Screen1ViewBase::~Screen1ViewBase()
@@ -213,5 +226,16 @@ void Screen1ViewBase::flexButtonCallbackHandler(const touchgfx::AbstractButtonCo
         //When flexButton2 clicked call virtual function
         //Call onThresholdDown
         onThresholdDown();
+    }
+}
+
+void Screen1ViewBase::buttonCallbackHandler(const touchgfx::AbstractButton& src)
+{
+    if (&src == &Health)
+    {
+        //Interaction1
+        //When Health clicked change screen to Screen2
+        //Go to Screen2 with screen transition towards East
+        application().gotoScreen2ScreenWipeTransitionEast();
     }
 }

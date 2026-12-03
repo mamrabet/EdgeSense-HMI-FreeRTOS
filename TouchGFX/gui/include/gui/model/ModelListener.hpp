@@ -12,6 +12,7 @@ public:
 
     virtual void updateTelemetry(SensorData_t data){}
     virtual void updateAlarmState(bool isAlarm){}
+    virtual void updateRtosHealth(RtosHealth_t health) {}
 
     void bind(Model* m)
     {

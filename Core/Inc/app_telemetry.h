@@ -11,6 +11,7 @@ extern "C" {
 #include <math.h>
 #include "event_groups.h"
 #include "semphr.h"
+#include "timers.h"
 
 #define EVT_TEMP_HIGH (1 << 0)
 
@@ -24,6 +25,17 @@ typedef struct {
 typedef struct{
 	float temp_alarm_threshold;
 }SystemConfig_t ;
+
+typedef struct{
+ size_t free_heap;
+ size_t min_heap;
+ uint32_t sensor_stack_hwm;
+ uint32_t alarm_stack_hwm;
+ uint32_t uptime_sec;
+}RtosHealth_t ;
+
+
+extern QueueHandle_t xHealthQueue;
 
 extern SystemConfig_t g_system_config;
 extern SemaphoreHandle_t xConfigMutex;
