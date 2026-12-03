@@ -12,6 +12,7 @@ extern "C" {
 #include "event_groups.h"
 #include "semphr.h"
 #include "timers.h"
+#include "stream_buffer.h"
 
 #define EVT_TEMP_HIGH (1 << 0)
 
@@ -43,6 +44,8 @@ extern SemaphoreHandle_t xConfigMutex;
 extern QueueHandle_t xSensorQueue;
 
 extern EventGroupHandle_t xSystemEvents;
+
+extern StreamBufferHandle_t xLogStreamBuffer;
 
 #ifdef __cplusplus
 }

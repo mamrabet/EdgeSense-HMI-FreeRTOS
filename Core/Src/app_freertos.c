@@ -27,6 +27,8 @@
 #include "queue.h"
 #include <math.h>
 #include "app_telemetry.h"
+#include <stdio.h>
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,8 +48,12 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-volatile uint32_t g_heartbeat_count = 0;
 
+volatile const char *g_overflow_task = NULL;
+volatile uint32_t g_malloc_failed_count = 0;
+
+volatile uint32_t g_heartbeat_count = 0;
+static uint32_t tick_div = 0;
 
 QueueHandle_t xSensorQueue = NULL;
 QueueHandle_t xHealthQueue = NULL;
@@ -63,10 +69,6 @@ RtosHealth_t g_rtos_health = {
     .uptime_sec       = 0
 };
 
-size_t min_heap;
-uint32_t sensor_stack_hwm;
-uint32_t alarm_stack_hwm;
-uint32_t uptime_sec;
 TaskHandle_t xSensorTaskHandle = NULL;
 TaskHandle_t xAlarmTaskHandle = NULL;
 
@@ -89,9 +91,24 @@ const osThreadAttr_t TouchGFXTask_attributes = {
 };
 EventGroupHandle_t xSystemEvents;
 
+StreamBufferHandle_t xLogStreamBuffer = NULL;
+volatile char g_last_log[64];
+volatile uint32_t g_log_lines_rx = 0;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
+
+void vApplicationTickHook(void){
+	tick_div++;
+	if(tick_div >= 100){
+		tick_div = 0;
+		if (xSensorTaskHandle != NULL){
+			BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+			vTaskNotifyGiveFromISR(xSensorTaskHandle, &xHigherPriorityTaskWoken);
+			portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+		}
+	}
+}
 void HeartbeatTask(void *argument)
 {
     for (;;)
@@ -106,6 +123,7 @@ void SensorTask(void *argument)
     SensorData_t data;
     float phase = 0.0f;
     float limit = 50.0f;
+    char logBuf[48];
     for (;;)
     {
         // Simulate smooth industrial sensor data
@@ -114,6 +132,11 @@ void SensorTask(void *argument)
         data.rpm           = (uint16_t)(1500 + 200 * cosf(phase));
         data.current_a     = 3.2f + 0.5f * sinf(phase * 2.0f);
         data.timestamp_ms  = xTaskGetTickCount();
+
+        int t10 = (int)(data.temperature_c * 10.0f);
+
+        int len = snprintf(logBuf, sizeof(logBuf),"T=%d.%d,RPM=%u\r\n",t10 / 10, t10 % 10, data.rpm);
+        if (xLogStreamBuffer != NULL && len > 0) xStreamBufferSend(xLogStreamBuffer, logBuf, (size_t)len, 0);
 
         // Send to queue (wait up to 10 ms if full)
         if (xQueueSend(xSensorQueue, &data, pdMS_TO_TICKS(10)) == pdPASS)
@@ -136,10 +159,22 @@ void SensorTask(void *argument)
         }
 
         }
-        vTaskDelay(pdMS_TO_TICKS(100)); // 10 Hz sample rate
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     }
 }
 
+void LoggerTask(void *argument)
+{
+	char rxBuf[64];
+	for (;;){
+		size_t n = xStreamBufferReceive(xLogStreamBuffer, rxBuf, sizeof(rxBuf) - 1, portMAX_DELAY);
+		if (n>0){
+			rxBuf[n] = '\0';
+			memcpy ((void *)g_last_log, rxBuf, n + 1);
+			g_log_lines_rx++;
+		}
+	}
+}
 
 void AlarmTask(void *argument)
     {
@@ -164,7 +199,6 @@ void AlarmTask(void *argument)
 
 void HealthTimerCallback(TimerHandle_t xTimer){
 
-	RtosHealth_t health;
 	g_rtos_health= (RtosHealth_t){
 	    .free_heap        = xPortGetFreeHeapSize(),
 	    .min_heap         = xPortGetMinimumEverFreeHeapSize(),
@@ -173,7 +207,7 @@ void HealthTimerCallback(TimerHandle_t xTimer){
 	    .uptime_sec       = xTaskGetTickCount() / configTICK_RATE_HZ
 	};
 
-	xQueueOverwrite(xHealthQueue, &health);
+	xQueueOverwrite(xHealthQueue, &g_rtos_health);
 
 
 }
@@ -192,6 +226,9 @@ void vApplicationMallocFailedHook(void)
    FreeRTOSConfig.h, and the xPortGetFreeHeapSize() API function can be used
    to query the size of free heap space that remains (although it does not
    provide information on how the remaining heap might be fragmented). */
+   g_malloc_failed_count++;
+   taskDISABLE_INTERRUPTS();
+   for(;;);
 }
 /* USER CODE END 5 */
 
@@ -216,6 +253,10 @@ void vApplicationStackOverflowHook(xTaskHandle xTask, char *pcTaskName)
    /* Run time stack overflow checking is performed if
    configCHECK_FOR_STACK_OVERFLOW is defined to 1 or 2. This hook function is
    called if a stack overflow is detected. */
+
+	g_overflow_task = pcTaskName;
+	taskDISABLE_INTERRUPTS();
+	for(;;);
 }
 /* USER CODE END 4 */
 
@@ -236,7 +277,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
    xConfigMutex = xSemaphoreCreateMutex();
-
+   xLogStreamBuffer = xStreamBufferCreate(256, 16);
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -272,7 +313,7 @@ void MX_FREERTOS_Init(void) {
 	xSensorQueue = xQueueCreate(10, sizeof(SensorData_t));
 	xTaskCreate(SensorTask, "SensorTask", 512, NULL, tskIDLE_PRIORITY + 2, &xSensorTaskHandle);
 	xTaskCreate(AlarmTask, "AlarmTask", 512, NULL, tskIDLE_PRIORITY + 3, &xAlarmTaskHandle);
-
+	xTaskCreate(LoggerTask, "LoggerTask", 512, NULL, tskIDLE_PRIORITY + 1, NULL);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
